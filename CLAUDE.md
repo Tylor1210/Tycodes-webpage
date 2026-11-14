@@ -17,12 +17,13 @@ Commands below must be run from the correct directory (`.` for the frontend, `Ty
 ```bash
 npm run dev       # vite dev server
 npm run build     # client build + SSR build + prerender -> dist/
+npm test          # vitest run (customer map logic + data validation)
 npm run typecheck # tsc -b --noEmit
 npm run lint      # eslint .
 npm run preview   # build then `wrangler dev` against dist/
 npm run deploy    # build then `wrangler deploy` (publishes to tycodes.dev)
 ```
-There is no test suite configured for the frontend.
+`npm test` runs vitest (unit tests for the customer map logic and data only, in `src/**/*.test.ts`). There are no component or end to end tests.
 
 ### Backend (`Tycodes-brain/`)
 ```bash
@@ -42,6 +43,12 @@ Secrets (`FIRECRAWL_API_KEY`, `OPENAI_API_KEY`, SMTP vars) are set via `wrangler
 - Style: one accent (`brand` = Tailwind teal, teal-700 `#0F766E`), self-hosted Inter, white space, rectangular buttons. Copy rules: plain language, no em dashes or dash connectors, never promise rankings or results.
 - Redirects and cache headers: `public/_redirects`, `public/_headers`.
 - Path alias `@/*` maps to `src/*`.
+
+### Customer map (`/workflow-map`)
+- Static, no runtime AI or network. Lazy route, client-only, so it adds nothing to the home bundle; the home section (`WorkflowMapSection.tsx`) and the header tab only link to it. UI name is `MAP_NAME` in `src/lib/constants.ts` ("workflow" and "agent" never appear in the UI).
+- All content (capabilities, tools, features, business types, stages, prices) lives in `src/data/workflowMap.ts`. Adding a type, a tool, or upgrading a type from basic to full is a data-only change; `src/data/workflowMap.test.ts` validates every link. `TODO(owner)` marks values left `null` on purpose: prices, `PRICE_CHECKED_DATE`, slider defaults, recovery rates, feature notes and takes.
+- Pure logic in `src/lib/workflowMap/` (`engine.ts` resolves stages and money, `url.ts` handles shareable URL state and the optional `?platforms=` auditor prefill). Page: `src/pages/WorkflowMapPage.tsx`, parts in `src/components/workflow-map/`.
+- No analytics provider exists on the site (only `data-analytics-id` attributes). The booking link is a Google Calendar appointment page that takes no prefill, so nothing is appended to it.
 
 ### The Audit tool — frontend/backend contract
 This is the most architecturally significant feature: an AI-powered "audit" that scrapes a prospective client's site and generates a pricing/savings proposal.
