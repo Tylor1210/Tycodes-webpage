@@ -369,7 +369,7 @@ describe("url state", () => {
 
 describe("auditor prefill", () => {
   it("maps detected platforms to tool ids and a business type", () => {
-    expect(prefillFromPlatforms(["Shopify", "Klaviyo"])).toMatchObject({ typeId: "products", toolIds: ["shopify"] });
+    expect(prefillFromPlatforms(["Shopify", "Klaviyo"])).toMatchObject({ typeId: "products", toolIds: ["shopify", "klaviyo"] });
     expect(prefillFromPlatforms(["WooCommerce"]).toolIds).toEqual(["woocommerce"]);
   });
 
