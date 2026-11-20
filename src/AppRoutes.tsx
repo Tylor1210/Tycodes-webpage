@@ -4,7 +4,8 @@ import Home from "./pages/Home";
 import AiVisibility from "./pages/AiVisibility";
 import TechPartner from "./pages/TechPartner";
 import Scroll3D from "./pages/Scroll3D";
-import { MAP_PATH } from "./lib/constants";
+import AiAutomation from "./pages/AiAutomation";
+import { AUTOMATION_PATH, MAP_PATH } from "./lib/constants";
 
 // The audit tool is client-only and only needed on /audit, so it loads as its own chunk.
 const AuditPage = lazy(() => import("./pages/AuditPage"));
@@ -17,6 +18,7 @@ export default function AppRoutes() {
       <Route path="/" element={<Home />} />
       <Route path="/ai-visibility" element={<AiVisibility />} />
       <Route path="/tech-partner" element={<TechPartner />} />
+      <Route path={AUTOMATION_PATH} element={<AiAutomation />} />
       <Route path="/3d-scroll-shop" element={<Scroll3D />} />
       <Route
         path="/audit"

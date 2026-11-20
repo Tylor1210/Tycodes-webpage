@@ -1,9 +1,11 @@
 import { routes, SITE } from "./routes";
+import { FAQS } from "./data/automationPage";
 
 /*
  * Structured data for each prerendered page.
  * CONSTRAINT: markup must describe what is visible on the page. Prices and service areas here
- * must match the page copy. There is no FAQ markup because no page has a visible FAQ.
+ * must match the page copy. FAQ markup exists only for /ai-automation, built from the same FAQS list that
+ * page renders, so the structured answers are always the visible answers.
  */
 const BUSINESS_ID = `${SITE}/#business`;
 
@@ -13,7 +15,14 @@ const areaServed = [
   { "@type": "AdministrativeArea", name: "Palm Beach County, Florida" },
 ];
 
-const services = [
+interface ServiceDef {
+  path: string;
+  name: string;
+  description: string;
+  price?: object;
+}
+
+const services: ServiceDef[] = [
   {
     path: "/ai-visibility",
     name: "AI Visibility",
@@ -27,6 +36,12 @@ const services = [
     description:
       "Software set up, AI tools for your office, and accounts and backups locked down, with ongoing monthly support.",
     price: { "@type": "UnitPriceSpecification", price: 250, priceCurrency: "USD", unitCode: "MON", description: "Starting price per month" },
+  },
+  {
+    path: "/ai-automation",
+    name: "AI Automation and Custom Software",
+    description:
+      "Custom internal tools, intelligent document processing, fixes for broken AI automations, legacy software migration and automated sales demos for small businesses.",
   },
   {
     path: "/3d-scroll-shop",
@@ -57,7 +72,7 @@ const business = {
     name: "Tycodes services",
     itemListElement: services.map((s) => ({
       "@type": "Offer",
-      priceSpecification: s.price,
+      ...(s.price ? { priceSpecification: s.price } : {}),
       itemOffered: { "@type": "Service", name: s.name, description: s.description, url: `${SITE}${s.path}` },
     })),
   },
@@ -87,7 +102,7 @@ export function jsonLdFor(path: string): object {
         url: `${SITE}${s.path}`,
         provider: { "@id": BUSINESS_ID },
         areaServed,
-        offers: { "@type": "Offer", priceSpecification: s.price },
+        ...(s.price ? { offers: { "@type": "Offer", priceSpecification: s.price } } : {}),
       },
       {
         "@type": "BreadcrumbList",
@@ -96,6 +111,18 @@ export function jsonLdFor(path: string): object {
           { "@type": "ListItem", position: 2, name: s.name, item: `${SITE}${s.path}` },
         ],
       },
+      ...(path === "/ai-automation"
+        ? [
+            {
+              "@type": "FAQPage",
+              mainEntity: FAQS.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            },
+          ]
+        : []),
     ],
   };
 }

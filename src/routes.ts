@@ -27,6 +27,12 @@ export const routes: RouteMeta[] = [
       "Software, accounts, backups and AI tools for your office, set up properly and looked after monthly by one person you can call. Serving South Florida.",
   },
   {
+    path: "/ai-automation",
+    title: "AI Automation & Custom Software for Small Business | Tycodes, South Florida",
+    description:
+      "Tycodes builds internal tools, AI document processing, legacy software migrations and fixes for broken AI automations. Based in South Florida. Book a free audit call.",
+  },
+  {
     path: "/3d-scroll-shop",
     title: "3D Scroll Shop for Product Brands | Tycodes",
     description:
