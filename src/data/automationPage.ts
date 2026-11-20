@@ -3,13 +3,13 @@
  * Read by src/pages/AiAutomation.tsx (visible copy) and src/seo.ts (FAQPage JSON-LD).
  * CONSTRAINT: FAQ text here is both the visible answer and the structured data answer. Change it here only,
  * so markup always matches the page. Keep each answer to two or three sentences, plain text, no links.
- * PROPOSED (owner approval needed): the two prices below. Chosen to match prices already published on the site
+ * Prices below were approved by the owner. They match prices already published on the site
  * (3D Scroll Shop one-time project from $1,500, Tech Partner from $250 a month). Set either to null and its card
  * says "Quoted on the job" instead.
  */
 
-export const BUILD_PRICE_FROM: number | null = 1500; // PROPOSED, one-time setup
-export const MAINTENANCE_PRICE_FROM: number | null = 250; // PROPOSED, per month
+export const BUILD_PRICE_FROM: number | null = 1500; // approved, one-time setup
+export const MAINTENANCE_PRICE_FROM: number | null = 250; // approved, per month
 
 export interface Lane {
   id: string;
