@@ -3,11 +3,13 @@
  * Read by src/pages/AiAutomation.tsx (visible copy) and src/seo.ts (FAQPage JSON-LD).
  * CONSTRAINT: FAQ text here is both the visible answer and the structured data answer. Change it here only,
  * so markup always matches the page. Keep each answer to two or three sentences, plain text, no links.
- * TODO(owner): BLUEPRINT_PRICE and BUILD_PRICE. Left null on purpose; the page shows "Quoted after the audit".
+ * PROPOSED (owner approval needed): the two prices below. Chosen to match prices already published on the site
+ * (3D Scroll Shop one-time project from $1,500, Tech Partner from $250 a month). Set either to null and its card
+ * says "Quoted on the job" instead.
  */
 
-export const BLUEPRINT_PRICE: number | null = null; // TODO(owner)
-export const BUILD_PRICE_FROM: number | null = null; // TODO(owner)
+export const BUILD_PRICE_FROM: number | null = 1500; // PROPOSED, one-time setup
+export const MAINTENANCE_PRICE_FROM: number | null = 250; // PROPOSED, per month
 
 export interface Lane {
   id: string;
@@ -36,7 +38,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: "Is a custom internal tool cheaper than paying for SaaS?",
-    a: "Often, once you are paying for several overlapping tools. A custom portal has a one-time build cost and then runs on serverless hosting that usually costs a few dollars a month. The free audit shows whether it makes sense for you before you spend anything.",
+    a: "Often, once you are paying for several overlapping tools. A custom portal has a one-time build cost and then runs on serverless hosting, which is usually a small monthly cost. The free audit shows whether it makes sense for you before you spend anything.",
   },
   {
     q: "Can AI pull data from invoices and PDFs accurately?",
@@ -52,6 +54,6 @@ export const FAQS: Faq[] = [
   },
   {
     q: "Where is Tycodes based?",
-    a: "South Florida. We work with businesses in Broward, Miami-Dade, Palm Beach and Naples, and with remote clients anywhere in the US.",
+    a: "South Florida. We work with local businesses in Broward, Miami-Dade and Palm Beach counties.",
   },
 ];

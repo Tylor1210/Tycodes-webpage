@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight, Check, CloudUpload, FileText, LayoutDashboard, Minus, Plus, Rocket, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Check, CloudUpload, FileText, LayoutDashboard, Minus, Plus, Rocket, ShieldCheck, type LucideIcon } from "lucide-react";
 import PageShell from "@/components/site/PageShell";
 import BookButton from "@/components/site/BookButton";
 import FinalCta from "@/components/site/FinalCta";
@@ -11,7 +10,7 @@ import DocPipeline from "@/components/site/automation/DocPipeline";
 import HardeningAudit from "@/components/site/automation/HardeningAudit";
 import BeforeAfter from "@/components/site/automation/BeforeAfter";
 import ProspectDemo from "@/components/site/automation/ProspectDemo";
-import { BLUEPRINT_PRICE, BUILD_PRICE_FROM, FAQS, LANES } from "@/data/automationPage";
+import { BUILD_PRICE_FROM, FAQS, LANES, MAINTENANCE_PRICE_FROM } from "@/data/automationPage";
 
 /*
  * /ai-automation: the long page behind the home page "AI automation" section.
@@ -32,6 +31,7 @@ function Lane({
   title,
   children,
   bullets,
+  note,
   visual,
   flip = false,
   tint = false,
@@ -41,6 +41,8 @@ function Lane({
   title: string;
   children: ReactNode;
   bullets?: string[];
+  /** Small print under the bullets. */
+  note?: string;
   visual: ReactNode;
   flip?: boolean;
   tint?: boolean;
@@ -67,6 +69,7 @@ function Lane({
               ))}
             </ul>
           )}
+          {note && <p className="mt-4 text-sm text-slate-500">{note}</p>}
         </Reveal>
         <Reveal className={`min-w-0 ${wide ? "mt-10" : flip ? "md:order-1" : ""}`}>{visual}</Reveal>
       </div>
@@ -74,13 +77,12 @@ function Lane({
   );
 }
 
-const money = (n: number | null) => (n === null ? "Quoted after the audit" : `$${n.toLocaleString("en-US")}`);
+const money = (n: number | null, unit = "") => (n === null ? "Quoted on the job" : `from $${n.toLocaleString("en-US")}${unit}`);
 
 const steps = [
   { n: 1, name: "Free audit", body: "A free call. We look at your site, your tools and where your team's time goes.", price: "Free", highlight: true },
-  { n: 2, name: "Systems blueprint", body: "Your data flow, bottlenecks and the payback on fixing each one. Credited toward the build.", price: money(BLUEPRINT_PRICE) },
-  { n: 3, name: "Build", body: "Fixed scope and a fixed fee. Shipped on your domain and your accounts.", price: BUILD_PRICE_FROM === null ? "Quoted after the audit" : `from ${money(BUILD_PRICE_FROM)}` },
-  { n: 4, name: "Tech partner", body: "Your in-house tech guy on call. Updates, support and new automations as you grow.", price: "from $250 / mo", to: "/tech-partner" },
+  { n: 2, name: "One time setup", body: "We build it on your domain and your accounts. The price depends on the job, so you get a quote after the audit.", price: money(BUILD_PRICE_FROM) },
+  { n: 3, name: "Monthly maintenance", body: "Updates, support and new automations as you grow. Optional, and you can stop any time.", price: money(MAINTENANCE_PRICE_FROM, " / mo") },
 ];
 
 export default function AiAutomation() {
@@ -125,12 +127,8 @@ export default function AiAutomation() {
       <Lane
         id="internal-portals"
         title="One portal instead of twelve subscriptions."
-        bullets={[
-          "Lives at ops.yourbusiness.com",
-          "Separate logins for owners, office staff and field crews",
-          "Serverless hosting that usually runs a few dollars a month",
-          "You own the code and every account",
-        ]}
+        bullets={["Lives at ops.yourbusiness.com", "Separate logins for owners, office staff and field crews", "You own the code and every account"]}
+        note="Serverless hosting is usually a small monthly cost."
         visual={<ToolCostPicker />}
       >
         <p>
@@ -157,12 +155,12 @@ export default function AiAutomation() {
       <Lane
         id="ai-rescue"
         title="Your AI automation works until it doesn't."
-        bullets={["An AI workflow audit with a clear list of what is wrong", "Fixes for duplicates, leaked keys and runaway token bills", "A flat fee, and you keep the tool you already paid for"]}
+        bullets={["An AI workflow audit with a clear list of what is wrong", "Fixes for duplicates, leaked keys and runaway token bills", "You keep the tool you already paid for"]}
         visual={<HardeningAudit />}
       >
         <p>
           Quick builds from freelancers and app builders tend to break once real customers hit them. Duplicate emails, leaked API keys, double
-          posted CRM records and token bills that spike overnight. We audit what you have and fix it for a flat fee.
+          posted CRM records and token bills that spike overnight. We audit what you have and fix it.
         </p>
         <p>If your Zapier or Make automation keeps failing, we repair it without starting over. You keep the tool you already paid for. It just stops costing you sleep.</p>
       </Lane>
@@ -198,8 +196,9 @@ export default function AiAutomation() {
           <Reveal className="max-w-2xl">
             <p className="font-mono text-xs font-semibold uppercase tracking-wide text-brand-700">How it starts</p>
             <h2 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Transparent pricing, one step at a time.</h2>
+            <p className="mt-3 text-lg text-slate-600">Pay once to set it up, then add monthly maintenance if you want us to keep it running.</p>
           </Reveal>
-          <RevealGroup className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <RevealGroup className="mt-10 grid gap-5 md:grid-cols-3">
             {steps.map((s) => (
               <RevealItem key={s.name} className="h-full">
                 <div className={`flex h-full flex-col rounded-xl border p-6 shadow-sm ${s.highlight ? "border-brand-700 bg-brand-50/60" : "border-slate-200 bg-white"}`}>
@@ -207,11 +206,6 @@ export default function AiAutomation() {
                   <h3 className="mt-2 text-xl font-semibold tracking-tight">{s.name}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-slate-600">{s.body}</p>
                   <p className="mt-auto pt-5 font-mono text-base font-semibold text-slate-900">{s.price}</p>
-                  {s.to && (
-                    <Link to={s.to} className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-800 hover:underline">
-                      About Tech Partner <ArrowRight size={14} aria-hidden />
-                    </Link>
-                  )}
                 </div>
               </RevealItem>
             ))}

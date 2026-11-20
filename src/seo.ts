@@ -20,15 +20,7 @@ interface ServiceDef {
   name: string;
   description: string;
   price?: object;
-  areaServed?: object[];
 }
-
-// Matches the FAQ answer on /ai-automation, which names Naples and remote clients in the US.
-const automationAreas = [
-  ...areaServed,
-  { "@type": "AdministrativeArea", name: "Naples, Florida" },
-  { "@type": "Country", name: "United States" },
-];
 
 const services: ServiceDef[] = [
   {
@@ -50,7 +42,6 @@ const services: ServiceDef[] = [
     name: "AI Automation and Custom Software",
     description:
       "Custom internal tools, intelligent document processing, fixes for broken AI automations, legacy software migration and automated sales demos for small businesses.",
-    areaServed: automationAreas,
   },
   {
     path: "/3d-scroll-shop",
@@ -110,7 +101,7 @@ export function jsonLdFor(path: string): object {
         description: s.description,
         url: `${SITE}${s.path}`,
         provider: { "@id": BUSINESS_ID },
-        areaServed: s.areaServed ?? areaServed,
+        areaServed,
         ...(s.price ? { offers: { "@type": "Offer", priceSpecification: s.price } } : {}),
       },
       {
