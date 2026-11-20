@@ -4,9 +4,12 @@ import Home from "./pages/Home";
 import AiVisibility from "./pages/AiVisibility";
 import TechPartner from "./pages/TechPartner";
 import Scroll3D from "./pages/Scroll3D";
+import { MAP_PATH } from "./lib/constants";
 
 // The audit tool is client-only and only needed on /audit, so it loads as its own chunk.
 const AuditPage = lazy(() => import("./pages/AuditPage"));
+// WHY: the customer map is client-only and large, so it is its own chunk and adds nothing to the home page bundle.
+const WorkflowMapPage = lazy(() => import("./pages/WorkflowMapPage"));
 
 export default function AppRoutes() {
   return (
@@ -20,6 +23,14 @@ export default function AppRoutes() {
         element={
           <Suspense fallback={null}>
             <AuditPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path={MAP_PATH}
+        element={
+          <Suspense fallback={null}>
+            <WorkflowMapPage />
           </Suspense>
         }
       />
