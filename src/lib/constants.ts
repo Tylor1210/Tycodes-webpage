@@ -10,3 +10,6 @@ export const CTA_SHORT = "Book a free audit call";
 // WHY: the feature is called Workflow Map internally, but the words "workflow" and "agent" never appear in the UI.
 export const MAP_NAME = "Customer map";
 export const MAP_PATH = "/workflow-map";
+
+export const AUTOMATION_NAME = "AI Automation";
+export const AUTOMATION_PATH = "/ai-automation";
