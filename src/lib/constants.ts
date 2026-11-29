@@ -1,6 +1,5 @@
 // Single source for the booking link and contact details used across the site.
-export const BOOKING_URL =
-  "https://calendar.google.com/calendar/appointments/schedules/AcZssZ39ZxoVryKgnZLG_aJ5RfWwq30dGRspuOFH18-mxuwWiBaATCpOY1wk1TFNkOy-8Vy1mt0kyT2N?gv=true";
+export const BOOKING_URL = "https://calendar.app.google/tD8KP4u1oDFgq2rE7";
 
 export const CONTACT_EMAIL = "tylor@tycodes.dev";
 

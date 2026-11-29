@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { MAP_NAME, MAP_PATH } from "@/lib/constants";
+import { BOOKING_URL, MAP_NAME, MAP_PATH } from "@/lib/constants";
 import { ShieldAlert, CheckCircle2, Loader2, AlertTriangle, ArrowRight, Mail, Phone, Rocket, Info } from "lucide-react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
@@ -148,14 +148,14 @@ export default function AuditPage() {
       setSubmissionSuccess(true);
 
       setTimeout(() => {
-        window.open("https://calendar.google.com/calendar/appointments/schedules/AcZssZ39ZxoVryKgnZLG_aJ5RfWwq30dGRspuOFH18-mxuwWiBaATCpOY1wk1TFNkOy-8Vy1mt0kyT2N?gv=true", "_blank");
+        window.open(BOOKING_URL, "_blank");
       }, 2500);
 
     } catch (err) {
       console.error("Failed to submit lead", err);
       setSubmissionSuccess(true);
       setTimeout(() => {
-        window.open("https://calendar.google.com/calendar/appointments/schedules/AcZssZ39ZxoVryKgnZLG_aJ5RfWwq30dGRspuOFH18-mxuwWiBaATCpOY1wk1TFNkOy-8Vy1mt0kyT2N?gv=true", "_blank");
+        window.open(BOOKING_URL, "_blank");
       }, 2500);
     } finally {
       setIsSubmitting(false);
