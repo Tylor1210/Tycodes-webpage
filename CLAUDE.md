@@ -17,12 +17,13 @@ Commands below must be run from the correct directory (`.` for the frontend, `Ty
 ```bash
 npm run dev       # vite dev server
 npm run build     # client build + SSR build + prerender -> dist/
+npm test          # vitest run (customer map logic + data validation)
 npm run typecheck # tsc -b --noEmit
 npm run lint      # eslint .
 npm run preview   # build then `wrangler dev` against dist/
 npm run deploy    # build then `wrangler deploy` (publishes to tycodes.dev)
 ```
-There is no test suite configured for the frontend.
+`npm test` runs vitest (unit tests for the customer map logic and data only, in `src/**/*.test.ts`). There are no component or end to end tests.
 
 ### Backend (`Tycodes-brain/`)
 ```bash
@@ -35,13 +36,22 @@ Secrets (`FIRECRAWL_API_KEY`, `OPENAI_API_KEY`, SMTP vars) are set via `wrangler
 ## Architecture
 
 ### Frontend: prerendered React site
-- Four prerendered pages (`/`, `/ai-visibility`, `/tech-partner`, `/3d-scroll-shop`) plus the client-only `/audit`. Route metadata (title, description) lives in [src/routes.ts](src/routes.ts); JSON-LD in [src/seo.ts](src/seo.ts). Add a page in both, in [src/AppRoutes.tsx](src/AppRoutes.tsx), and in `public/sitemap.xml`.
+- Five prerendered pages (`/`, `/ai-visibility`, `/tech-partner`, `/ai-automation`, `/3d-scroll-shop`) plus the client-only `/audit` and `/workflow-map`. Route metadata (title, description) lives in [src/routes.ts](src/routes.ts); JSON-LD in [src/seo.ts](src/seo.ts). Add a page in both, in [src/AppRoutes.tsx](src/AppRoutes.tsx), and in `public/sitemap.xml`.
 - `npm run build` runs the client build, an SSR build of [src/entry-server.tsx](src/entry-server.tsx), then [scripts/prerender.mjs](scripts/prerender.mjs), which writes one HTML file per page into `dist/` (Workers serves `foo.html` at `/foo`). [src/main.tsx](src/main.tsx) hydrates only prerendered paths; other paths render client-side (the `html.spa` guard in `index.html` hides the home HTML there).
 - Site components live in `src/components/site/` (shared shell, `ServicePage` layout, `blocks.tsx`, `motion.tsx`). `src/components/ui/` holds shadcn primitives only. Animation uses `motion` (`LazyMotion`); reduced motion is handled in `src/index.css` and the `.motion-only` / `.reduced-only` dual renders.
 - The 3D scene ([src/components/site/ProductScene.tsx](src/components/site/ProductScene.tsx), three.js) loads by dynamic import and starts on first user interaction. Keep it that way for Lighthouse.
 - Style: one accent (`brand` = Tailwind teal, teal-700 `#0F766E`), self-hosted Inter, white space, rectangular buttons. Copy rules: plain language, no em dashes or dash connectors, never promise rankings or results.
 - Redirects and cache headers: `public/_redirects`, `public/_headers`.
 - Path alias `@/*` maps to `src/*`.
+
+### AI Automation page (`/ai-automation`)
+- Long page behind the home section `AutomationSection.tsx` (placed under "What we do") and the header tab. Page: `src/pages/AiAutomation.tsx`; five interactive example visuals in `src/components/site/automation/` (scripted, no network, each labelled as an example). Shared copy in `src/data/automationPage.ts`: the FAQ there is both the visible FAQ and the FAQPage JSON-LD in `src/seo.ts`, so edit it in one place. `BLUEPRINT_PRICE` and `BUILD_PRICE_FROM` are `TODO(owner)` nulls.
+
+### Customer map (`/workflow-map`)
+- Static, no runtime AI or network. Lazy route, client-only, so it adds nothing to the home bundle; the home section (`WorkflowMapSection.tsx`) and the header tab only link to it. UI name is `MAP_NAME` in `src/lib/constants.ts` ("workflow" and "agent" never appear in the UI).
+- All content (capabilities, tools, features, business types, stages, prices) lives in `src/data/workflowMap.ts`. Adding a type, a tool, or upgrading a type from basic to full is a data-only change; `src/data/workflowMap.test.ts` validates every link. `TODO(owner)` marks values left `null` on purpose: prices, `PRICE_CHECKED_DATE`, slider defaults, recovery rates, feature notes and takes.
+- Pure logic in `src/lib/workflowMap/` (`engine.ts` resolves stages and money, `url.ts` handles shareable URL state and the optional `?platforms=` auditor prefill). Page: `src/pages/WorkflowMapPage.tsx`, parts in `src/components/workflow-map/`.
+- No analytics provider exists on the site (only `data-analytics-id` attributes). The booking link is a Google Calendar appointment page that takes no prefill, so nothing is appended to it.
 
 ### The Audit tool — frontend/backend contract
 This is the most architecturally significant feature: an AI-powered "audit" that scrapes a prospective client's site and generates a pricing/savings proposal.

@@ -15,7 +15,14 @@ const areaServed = [
   { "@type": "AdministrativeArea", name: "Palm Beach County, Florida" },
 ];
 
-const services = [
+interface ServiceDef {
+  path: string;
+  name: string;
+  description: string;
+  price?: object;
+}
+
+const services: ServiceDef[] = [
   {
     path: "/ai-visibility",
     name: "AI Visibility",
@@ -29,6 +36,12 @@ const services = [
     description:
       "Software set up, AI tools for your office, and accounts and backups locked down, with ongoing monthly support.",
     price: { "@type": "UnitPriceSpecification", price: 250, priceCurrency: "USD", unitCode: "MON", description: "Starting price per month" },
+  },
+  {
+    path: "/ai-automation",
+    name: "AI Automation and Custom Software",
+    description:
+      "Custom internal tools, intelligent document processing, fixes for broken AI automations, legacy software migration and automated sales demos for small businesses.",
   },
   {
     path: "/3d-scroll-shop",
@@ -59,7 +72,7 @@ const business = {
     name: "Tycodes services",
     itemListElement: services.map((s) => ({
       "@type": "Offer",
-      priceSpecification: s.price,
+      ...(s.price ? { priceSpecification: s.price } : {}),
       itemOffered: { "@type": "Service", name: s.name, description: s.description, url: `${SITE}${s.path}` },
     })),
   },
@@ -105,7 +118,7 @@ export function jsonLdFor(path: string): object {
         url: `${SITE}${s.path}`,
         provider: { "@id": BUSINESS_ID },
         areaServed,
-        offers: { "@type": "Offer", priceSpecification: s.price },
+        ...(s.price ? { offers: { "@type": "Offer", priceSpecification: s.price } } : {}),
       },
       {
         "@type": "BreadcrumbList",

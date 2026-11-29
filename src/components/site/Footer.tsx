@@ -4,6 +4,7 @@ import { CONTACT_EMAIL } from "@/lib/constants";
 const services = [
   { to: "/ai-visibility", label: "AI Visibility" },
   { to: "/tech-partner", label: "Tech Partner" },
+  { to: "/ai-automation", label: "AI Automation" },
   { to: "/3d-scroll-shop", label: "3D Scroll Shop" },
 ];
 

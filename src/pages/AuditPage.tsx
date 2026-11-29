@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { BOOKING_URL, MAP_NAME, MAP_PATH } from "@/lib/constants";
 import { ShieldAlert, CheckCircle2, Loader2, AlertTriangle, ArrowRight, Mail, Phone, Rocket, Info } from "lucide-react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
@@ -147,14 +148,14 @@ export default function AuditPage() {
       setSubmissionSuccess(true);
 
       setTimeout(() => {
-        window.open("https://calendar.google.com/calendar/appointments/schedules/AcZssZ39ZxoVryKgnZLG_aJ5RfWwq30dGRspuOFH18-mxuwWiBaATCpOY1wk1TFNkOy-8Vy1mt0kyT2N?gv=true", "_blank");
+        window.open(BOOKING_URL, "_blank");
       }, 2500);
 
     } catch (err) {
       console.error("Failed to submit lead", err);
       setSubmissionSuccess(true);
       setTimeout(() => {
-        window.open("https://calendar.google.com/calendar/appointments/schedules/AcZssZ39ZxoVryKgnZLG_aJ5RfWwq30dGRspuOFH18-mxuwWiBaATCpOY1wk1TFNkOy-8Vy1mt0kyT2N?gv=true", "_blank");
+        window.open(BOOKING_URL, "_blank");
       }, 2500);
     } finally {
       setIsSubmitting(false);
@@ -449,6 +450,14 @@ export default function AuditPage() {
                         <span key={i} className="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-xs text-slate-700">{tech}</span>
                       ))}
                     </div>
+                    {/* Prefill hook for the customer map: it maps these detected platform names to tool ids (see src/lib/workflowMap/url.ts). */}
+                    <Link
+                      to={`${MAP_PATH}?platforms=${encodeURIComponent(auditData.detected_stack.map((t) => t.replace(/,/g, " ")).join(","))}`}
+                      data-analytics-id="audit-to-map"
+                      className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-800 hover:underline"
+                    >
+                      See your {MAP_NAME.toLowerCase()} <ArrowRight size={14} aria-hidden />
+                    </Link>
                   </div>
 
                   {/* What You're Losing Per Sale */}

@@ -8,12 +8,12 @@ No hidden damage was found in the code. The search setup is in place and working
 
 - Every page ships as full HTML (the build prerenders each page), so bots that do not run JavaScript can read all the copy. This is the most important technical piece and it is done right.
 - Titles, descriptions, canonical links, Open Graph, JSON-LD (business, website, each service, breadcrumbs), robots.txt, sitemap.xml and llms.txt are all present and correct on the live site.
-- The Nov 6 redesign (co-authored with Claude, merged on main) removed the old pages on purpose. Gone since then are the Services and pricing page with the $999 Website Infrastructure tier, Automation, Digital Presence, Ship Com, Growth Operations, Brand, Projects, the manual savings calculator, and dark mode. Old URLs redirect, so nothing 404s. Worth a check that dropping the $999 package and the automation page was what you wanted, since both were part of the plan before.
-- The site went from 10 URLs in the sitemap to 4. Fewer pages means fewer chances to answer a question.
+- The Nov 6 redesign (co-authored with Claude, merged on main) removed the old pages on purpose. Gone since then are the Services and pricing page with the $999 Website Infrastructure tier, Automation, Digital Presence, Ship Com, Growth Operations, Brand, Projects, the manual savings calculator, and dark mode. Old URLs redirect, so nothing 404s. Automation came back on Nov 20 as the new AI Automation page, and the workflow map was added then too. Worth a check that dropping the $999 package and the savings calculator was what you wanted.
+- The site went from 10 URLs in the sitemap to 5. Fewer pages means fewer chances to answer a question.
 
 Two real problems turned up on the live site.
 
-1. Prices could read as $0. The price counter reset its text to $0 until the card scrolled into view. Any bot that runs JavaScript but does not scroll (AI browsing agents, screenshot tools) saw "Starting at $0/mo" on every service. Fixed in this PR.
+1. Prices could read as $0. The price counter reset its text to $0 until the card scrolled into view (seen on the live home page Nov 29). Any bot that runs JavaScript but does not scroll (AI browsing agents, screenshot tools) saw "Starting at $0/mo" on every service. Fixed in this PR.
 2. robots.txt says two opposite things. Cloudflare adds its own managed block at the top that blocks AI training bots (GPTBot, ClaudeBot, Google-Extended, Amazonbot, Meta and others). The repo file below it allows the same bots. Search bots (OAI-SearchBot, Claude-SearchBot, PerplexityBot) are allowed by both, so AI answers can still cite you, but the file is contradictory. This is a Cloudflare dashboard setting, not code. See fix 2.
 
 ## Ranked fixes, biggest impact first
@@ -21,7 +21,7 @@ Two real problems turned up on the live site.
 1. Get indexed. A web search for tycodes.dev returned no result for the site at all. Verify the site in Google Search Console and Bing Webmaster Tools, submit the sitemap in both, and request indexing for the four pages. Bing matters a lot here because ChatGPT search leans on the Bing index. Only you can do this, since it needs your accounts.
 2. Settle the robots.txt conflict. In Cloudflare, AI Crawl Control (or Security, Bots) has the managed robots.txt and possibly a "Block AI bots" rule. If you want AI models to know Tycodes as well as cite it, turn the managed block off and keep the repo file. If you would rather keep training bots out, keep Cloudflare's block and remove the GPTBot, ClaudeBot and Google-Extended lines from public/robots.txt. Also make sure no Cloudflare rule blocks OAI-SearchBot, Claude-SearchBot, PerplexityBot or Bingbot, since those are the ones that put you in answers.
 3. One brand, said the same way everywhere. The site header shows a code mark and "Tycodes". Your chosen logo is the prompt mark with "tycodes_" and the tagline "your in-house tech guy", and the tagline appears nowhere on the site. AI tools match a business across sources by name, so pick the exact name form and use it in the site header, title tags, schema, Google Business Profile and socials. Put the tagline on the page and add it to the schema as the slogan.
-4. Match the service area to your Google Business Profile. The profile lists Broward, Miami-Dade, West Palm Beach and Naples. The site says Broward, Miami-Dade and Palm Beach counties and never mentions Naples. Pick one list and use it in both places.
+4. Match the service area to your Google Business Profile. The profile lists Broward, Miami-Dade, West Palm Beach and Naples. The site says Broward, Miami-Dade and Palm Beach counties, and the Nov 20 AI Automation commit removed Naples on purpose. If Naples is out, take it off the profile too, so both say the same thing.
 5. Link your other profiles in the schema. The business schema only links GitHub. Add your Google Business Profile link, LinkedIn, Instagram, X, and any Fiverr or Upwork profile to sameAs. Send me the links and it is a two minute change.
 6. Give the home page H1 the what and where. "Is your website working for you? Find out free." says nothing about who you are or where you work. Something like "Your in-house tech guy for South Florida businesses" with the audit line under it would help both Google and AI tools. Your call on the words.
 7. Add proof pages. A short work page (the auditor, the tycodes.app demo maker, any client results you can share) and a fuller About section with your background give AI tools and Google a reason to trust and recommend you.
@@ -29,7 +29,7 @@ Two real problems turned up on the live site.
 9. Real 404 pages. Unknown URLs return the home page with a 200 status. Google treats that as a soft 404. Fixing it means giving /audit its own HTML shell first, so it is a medium task, not a quick one.
 10. The blog, below.
 
-Done in this PR. Visible common questions on every page with matching FAQPage markup, the $0 price fix, old URLs redirecting to their closest page (/automation to Tech Partner, /ship-com to 3D Scroll Shop), a common questions section in llms.txt, and updated sitemap dates.
+Done in this PR. Visible common questions on every page with matching FAQPage markup (AI Automation keeps its own list), the $0 price fix, old URLs redirecting to their closest page (/automation to AI Automation, /ship-com to 3D Scroll Shop), AI Automation and a common questions section in llms.txt, and updated sitemap dates.
 
 ## Blog plan
 

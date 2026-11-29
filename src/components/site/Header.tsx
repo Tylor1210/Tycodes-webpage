@@ -1,7 +1,10 @@
+import { AUTOMATION_NAME, AUTOMATION_PATH, MAP_NAME, MAP_PATH } from "@/lib/constants";
 import BookButton from "./BookButton";
 
 const links = [
   { href: "/#services", label: "Services" },
+  { href: AUTOMATION_PATH, label: AUTOMATION_NAME },
+  { href: MAP_PATH, label: MAP_NAME },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#about", label: "About" },
 ];

@@ -3,17 +3,17 @@
  * FAQPage JSON-LD in seo.ts, so the markup always matches what is on the page.
  * CONSTRAINT: answers only state facts already on the site (prices, service areas, what each service
  * includes). Never promise rankings or results. Copy rules from CLAUDE.md apply (no em dashes).
+ * /ai-automation keeps its own list in src/data/automationPage.ts, which that page renders itself.
  */
-export interface Faq {
-  q: string;
-  a: string;
-}
+import { FAQS as AUTOMATION_FAQS, type Faq } from "./data/automationPage";
+
+export type { Faq };
 
 export const faqs: Record<string, Faq[]> = {
   "/": [
     {
       q: "What does Tycodes do?",
-      a: "Tycodes LLC is a South Florida tech partner run by Tylor. It helps local businesses get found by customers on Google and in AI tools like ChatGPT, keeps their software, accounts and backups in order, and builds 3D scroll product pages for brands that sell online.",
+      a: "Tycodes LLC is a South Florida tech partner run by Tylor. It helps local businesses get found by customers on Google and in AI tools like ChatGPT, keeps their software, accounts and backups in order, builds AI automation and custom internal tools, and builds 3D scroll product pages for brands that sell online.",
     },
     {
       q: "What areas does Tycodes serve?",
@@ -29,7 +29,7 @@ export const faqs: Record<string, Faq[]> = {
     },
     {
       q: "How much do Tycodes services cost?",
-      a: "AI Visibility starts at $400 a month plus a one-time setup quoted on the call. Tech Partner starts at $250 a month. A 3D Scroll Shop starts at $1,500 as a one-time project.",
+      a: "AI Visibility starts at $400 a month plus a one-time setup quoted on the call. Tech Partner starts at $250 a month. AI Automation builds start at $1,500 one time, with maintenance from $250 a month. A 3D Scroll Shop starts at $1,500 as a one-time project.",
     },
     {
       q: "Can you guarantee my business will show up in ChatGPT or on Google?",
@@ -76,6 +76,7 @@ export const faqs: Record<string, Faq[]> = {
       a: "Plans start at $250 a month, billed monthly. The exact list depends on your size and what you use, and we settle the details on the free audit call.",
     },
   ],
+  "/ai-automation": AUTOMATION_FAQS,
   "/3d-scroll-shop": [
     {
       q: "What is a 3D Scroll Shop?",
