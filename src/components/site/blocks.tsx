@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Check, X } from "lucide-react";
+import { ArrowLeft, Check, Plus, X } from "lucide-react";
+import type { Faq } from "@/faqs";
 import BookButton from "./BookButton";
 import { CountUp, Reveal, RevealGroup, RevealItem, TiltCard } from "./motion";
 import { m, useScroll, useTransform, type MotionValue } from "motion/react";
@@ -296,5 +297,35 @@ function StackCard({
         </div>
       </m.div>
     </div>
+  );
+}
+
+/**
+ * Visible common questions. Uses native <details> so every answer is in the prerendered HTML and
+ * works without JavaScript. The same list feeds the FAQPage JSON-LD in seo.ts.
+ */
+export function FaqSection({ items, title = "Common questions" }: { items: Faq[]; title?: string }) {
+  if (!items.length) return null;
+  return (
+    <section id="faq" className="border-t border-slate-200 px-5 py-20 sm:py-24">
+      <div className="mx-auto max-w-3xl">
+        <SectionHeading title={title} />
+        <div className="mt-10 divide-y divide-slate-200 border-y border-slate-200">
+          {items.map((f) => (
+            <details key={f.q} className="group py-5">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-6 text-lg font-semibold leading-snug [&::-webkit-details-marker]:hidden">
+                <h3>{f.q}</h3>
+                <Plus
+                  size={20}
+                  aria-hidden
+                  className="mt-1 shrink-0 text-brand-700 transition-transform group-open:rotate-45"
+                />
+              </summary>
+              <p className="mt-3 text-base leading-relaxed text-slate-700">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

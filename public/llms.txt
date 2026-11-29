@@ -12,6 +12,13 @@
 
 - [Website audit tool](https://tycodes.dev/audit): Enter a website address to scan it and see what could be improved. No email is needed to see the results.
 
+## Common questions
+
+- Where does Tycodes work? Local businesses in Broward, Miami-Dade and Palm Beach counties in South Florida.
+- What is the free audit? A free 15 minute call that looks at how a business shows up online and which fixes matter most. The plan and price are shown before any work starts.
+- Does Tycodes guarantee rankings or a spot in AI answers? No. It removes the reasons a business would be skipped and keeps its information accurate.
+- Each service page has its own common questions section: [AI Visibility](https://tycodes.dev/ai-visibility#faq), [Tech Partner](https://tycodes.dev/tech-partner#faq), [3D Scroll Shop](https://tycodes.dev/3d-scroll-shop#faq).
+
 ## Contact
 
 - Email: tylor@tycodes.dev

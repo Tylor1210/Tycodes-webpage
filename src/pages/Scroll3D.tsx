@@ -6,7 +6,8 @@ import FinalCta from "@/components/site/FinalCta";
 import PageShell from "@/components/site/PageShell";
 import ProductScene, { ProductPoster, SWATCHES } from "@/components/site/ProductScene";
 import Timeline from "@/components/site/Timeline";
-import { PageHero, PriceCard, ReasonCards, SectionHeading, StackCards } from "@/components/site/blocks";
+import { FaqSection, PageHero, PriceCard, ReasonCards, SectionHeading, StackCards } from "@/components/site/blocks";
+import { faqs } from "@/faqs";
 import { Reveal } from "@/components/site/motion";
 
 const DEMO_URL = "https://tycodes.app";
@@ -266,6 +267,8 @@ export default function Scroll3D() {
       <section className="px-5 py-20 sm:py-24">
         <PriceCard name="3D Scroll Shop" price={1500} note="One-time project" analyticsId="3d-price-book" />
       </section>
+
+      <FaqSection items={faqs["/3d-scroll-shop"]} />
 
       <FinalCta />
     </PageShell>

@@ -101,7 +101,12 @@ export function Reveal({ children, className }: { children: ReactNode; className
   );
 }
 
-/** Counts up to `value` once it scrolls into view. Final value is in the HTML for crawlers and no-JS. */
+/**
+ * Counts up to `value` once it scrolls into view. Final value is in the HTML for crawlers and no-JS.
+ * GOTCHA: the text must never read $0 while waiting to scroll into view. Bots that run JavaScript
+ * but do not scroll (AI browsing agents, screenshot tools) would read the price as $0. So the real
+ * value stays in the DOM and is only faded out until the count starts.
+ */
 export function CountUp({ value, prefix = "", className }: { value: number; prefix?: string; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
@@ -109,14 +114,16 @@ export function CountUp({ value, prefix = "", className }: { value: number; pref
   const format = (n: number) => prefix + Math.round(n).toLocaleString("en-US");
 
   useEffect(() => {
-    if (reduced || !ref.current) return;
-    ref.current.textContent = format(0);
+    if (reduced || inView || !ref.current) return;
+    ref.current.style.opacity = "0";
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced]);
 
   useEffect(() => {
     if (!inView || reduced || !ref.current) return;
     const el = ref.current;
+    el.textContent = format(0);
+    el.style.opacity = "";
     const controls = animate(0, value, {
       duration: 0.9,
       ease: EASE,
@@ -124,7 +131,10 @@ export function CountUp({ value, prefix = "", className }: { value: number; pref
         el.textContent = format(v);
       },
     });
-    return () => controls.stop();
+    return () => {
+      controls.stop();
+      el.textContent = format(value);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inView, reduced, value]);
 

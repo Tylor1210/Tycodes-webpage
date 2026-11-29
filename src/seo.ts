@@ -1,9 +1,11 @@
+import { faqs } from "./faqs";
 import { routes, SITE } from "./routes";
 
 /*
  * Structured data for each prerendered page.
  * CONSTRAINT: markup must describe what is visible on the page. Prices and service areas here
- * must match the page copy. There is no FAQ markup because no page has a visible FAQ.
+ * must match the page copy. FAQPage markup comes from src/faqs.ts, the same list the visible
+ * FAQ section on each page renders.
  */
 const BUSINESS_ID = `${SITE}/#business`;
 
@@ -71,8 +73,24 @@ const website = {
   publisher: { "@id": BUSINESS_ID },
 };
 
+function faqPage(path: string) {
+  const list = faqs[path];
+  if (!list?.length) return [];
+  return [
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE}${path === "/" ? "/" : path}#faq`,
+      mainEntity: list.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+  ];
+}
+
 export function jsonLdFor(path: string): object {
-  if (path === "/") return { "@context": "https://schema.org", "@graph": [business, website] };
+  if (path === "/") return { "@context": "https://schema.org", "@graph": [business, website, ...faqPage("/")] };
 
   const s = services.find((x) => x.path === path);
   const meta = routes.find((r) => r.path === path);
@@ -96,6 +114,7 @@ export function jsonLdFor(path: string): object {
           { "@type": "ListItem", position: 2, name: s.name, item: `${SITE}${s.path}` },
         ],
       },
+      ...faqPage(path),
     ],
   };
 }
