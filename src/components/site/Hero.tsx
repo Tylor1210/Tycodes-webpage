@@ -1,4 +1,5 @@
 import BookButton from "./BookButton";
+import { track } from "@/lib/analytics";
 
 const platforms = [
   { value: "other", label: "Other or not sure" },
@@ -32,6 +33,7 @@ export default function Hero() {
         <form
           action="/audit"
           method="get"
+          onSubmit={() => track("audit_start", { source: "hero" })}
           style={stagger(2)}
           className="hero-in mt-9 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
         >

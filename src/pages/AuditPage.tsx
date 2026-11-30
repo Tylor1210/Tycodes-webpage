@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { BOOKING_URL, MAP_NAME, MAP_PATH } from "@/lib/constants";
-import { ShieldAlert, CheckCircle2, Loader2, AlertTriangle, ArrowRight, Mail, Phone, Rocket, Info } from "lucide-react";
+import { AUDIT_INBOX, MAP_NAME, MAP_PATH } from "@/lib/constants";
+import { track } from "@/lib/analytics";
+import { buildClaimMailto, buildLeadPayload, formatAuditSummary, logLeadInBackground, openMailto } from "@/lib/leads";
+import { ShieldAlert, CheckCircle2, Loader2, AlertTriangle, ArrowRight, Mail, Phone, Info } from "lucide-react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import BookButton from "@/components/site/BookButton";
@@ -62,6 +64,9 @@ export default function AuditPage() {
   const [contactPhone, setContactPhone] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionSuccess, setSubmissionSuccess] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
+  const [claimMailto, setClaimMailto] = useState("");
+  const [addressCopied, setAddressCopied] = useState(false);
 
   const usd = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
@@ -89,6 +94,7 @@ export default function AuditPage() {
     setScanError(null);
     setAuditData(null);
     setShowLeadForm(false);
+    track("audit_start", { source: "deep_scan", platform, domain });
     try {
       const response = await fetch(`${API_BASE_URL}/audit`, {
         method: "POST",
@@ -111,54 +117,56 @@ export default function AuditPage() {
     }
   };
 
-  const handleClaimSubmit = async (e: React.FormEvent) => {
+  const handleClaimSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!contactEmail) return;
 
     setIsSubmitting(true);
+    setAddressCopied(false);
     try {
-      const payloadData = auditData || {
-        base_subscription: 29,
-        app_fees: appFees,
-        platform_transaction_fee: monthlySpend * 0.02,
-        hosting_cost: 2,
-        estimated_monthly_total: stats.totalWasteMo,
-        detected_stack: [platform],
-        recommended_tycodes_components: ["Custom Vite + React architecture"],
-        tycodes_estimated_cost: 0,
-        tycodes_payment_plan: "TBD",
-        is_enterprise: false,
-        setup_fee: 0,
-        mgmt_fee: 0,
-        savings_1_yr: 0,
-        savings_3_yr: 0
-      };
-
-      await fetch(`${API_BASE_URL}/claim`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: contactEmail,
-          phone: contactPhone,
-          domain: domain,
-          audit_data: payloadData
-        })
+      const auditSummary = formatAuditSummary({
+        website: domain,
+        platform,
+        estimated_monthly_total: auditData?.estimated_monthly_total ?? stats.totalWasteMo,
+        savings_1_yr: auditData?.savings_1_yr,
+        annual_savings_total: auditData?.annual_savings_total,
+        totalWasteYr: auditData ? undefined : stats.totalWasteYr,
+        detected_stack: auditData?.detected_stack ?? [platform],
+        tycodes_payment_plan: auditData?.tycodes_payment_plan,
       });
+      const sourcePage = typeof window !== "undefined" ? window.location.href : "";
+      const payload = buildLeadPayload({
+        email: contactEmail,
+        phone: contactPhone,
+        website: domain,
+        sourcePage,
+        auditSummary,
+        honeypot,
+      });
+      logLeadInBackground(payload);
 
+      const mailto = buildClaimMailto({
+        email: contactEmail,
+        phone: contactPhone,
+        website: domain,
+        auditSummary,
+      });
+      setClaimMailto(mailto);
+      track("claim_submit", { domain });
+      openMailto(mailto);
+      track("mailto_open", { domain });
       setSubmissionSuccess(true);
-
-      setTimeout(() => {
-        window.open(BOOKING_URL, "_blank");
-      }, 2500);
-
-    } catch (err) {
-      console.error("Failed to submit lead", err);
-      setSubmissionSuccess(true);
-      setTimeout(() => {
-        window.open(BOOKING_URL, "_blank");
-      }, 2500);
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const copyAuditAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(AUDIT_INBOX);
+      setAddressCopied(true);
+    } catch {
+      setAddressCopied(false);
     }
   };
 
@@ -166,6 +174,7 @@ export default function AuditPage() {
     setIsScanning(true);
     setAuditData(null);
     setScanProgress("Calculating custom pricing...");
+    track("audit_start", { source: "manual", platform, domain });
 
     try {
       await new Promise(r => setTimeout(r, 600));
@@ -202,21 +211,50 @@ export default function AuditPage() {
   const renderLeadCapture = () => {
     if (submissionSuccess) {
       return (
-        <div className="mt-8 bg-brand-600/10 border border-brand-600/30 rounded-2xl p-8 flex flex-col items-center justify-center animate-in zoom-in duration-500">
-          <div className="w-16 h-16 bg-brand-600/20 rounded-full flex items-center justify-center mb-4 relative">
-            <div className="absolute inset-0 bg-brand-600/20 rounded-full animate-ping" />
-            <Rocket size={32} className="text-brand-700 animate-bounce" />
+        <div className="mt-8 bg-brand-600/10 border border-brand-600/30 rounded-2xl p-8 flex flex-col items-center justify-center animate-in zoom-in duration-500 text-center">
+          <div className="w-16 h-16 bg-brand-600/20 rounded-full flex items-center justify-center mb-4">
+            <Mail size={32} className="text-brand-700" />
           </div>
-          <h4 className="text-lg font-bold text-slate-900 tracking-tight mb-2 text-center">You&apos;re All Set!</h4>
-          <p className="text-sm text-brand-700 text-center animate-pulse">Redirecting you to the booking calendar...</p>
+          <h4 className="text-lg font-bold text-slate-900 tracking-tight mb-2">Your email app should open; press Send to reach us.</h4>
+          <p className="text-sm text-slate-600 max-w-md">If it didn&apos;t open, copy this address and send the details yourself:</p>
+          <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row">
+            <code className="rounded-lg bg-white border border-slate-200 px-3 py-2 text-sm font-medium text-slate-900">{AUDIT_INBOX}</code>
+            <button
+              type="button"
+              onClick={copyAuditAddress}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold uppercase tracking-wide text-slate-800 hover:bg-white"
+            >
+              {addressCopied ? "Copied" : "Copy address"}
+            </button>
+          </div>
+          {claimMailto && (
+            <a
+              href={claimMailto}
+              className="mt-3 text-sm font-medium text-brand-800 hover:underline"
+            >
+              Open email again
+            </a>
+          )}
         </div>
       );
     }
 
     if (showLeadForm) {
       return (
-        <form onSubmit={handleClaimSubmit} className="mt-8 bg-white border border-slate-200 rounded-2xl p-6 animate-in fade-in slide-in-from-bottom-4 duration-300 shadow-sm">
+        <form onSubmit={handleClaimSubmit} className="mt-8 bg-white border border-slate-200 rounded-2xl p-6 animate-in fade-in slide-in-from-bottom-4 duration-300 shadow-sm relative">
           <h4 className="text-sm font-bold text-slate-900 mb-4">Get Your Free Proposal</h4>
+          <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+            <label htmlFor="audit-lead-website-extra">Company website</label>
+            <input
+              id="audit-lead-website-extra"
+              name="website_extra"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+            />
+          </div>
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">Email (Required)</label>
