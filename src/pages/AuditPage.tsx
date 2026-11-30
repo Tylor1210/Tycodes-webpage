@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { BOOKING_URL, MAP_NAME, MAP_PATH } from "@/lib/constants";
+import { AUDIT_INBOX, BOOKING_URL, MAP_NAME, MAP_PATH } from "@/lib/constants";
+import { track } from "@/lib/analytics";
 import { ShieldAlert, CheckCircle2, Loader2, AlertTriangle, ArrowRight, Mail, Phone, Rocket, Info } from "lucide-react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
@@ -62,6 +63,7 @@ export default function AuditPage() {
   const [contactPhone, setContactPhone] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionSuccess, setSubmissionSuccess] = useState(false);
+  const [claimError, setClaimError] = useState<string | null>(null);
 
   const usd = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
@@ -89,6 +91,8 @@ export default function AuditPage() {
     setScanError(null);
     setAuditData(null);
     setShowLeadForm(false);
+    setClaimError(null);
+    track("audit_start", { source: "deep_scan", platform, domain });
     try {
       const response = await fetch(`${API_BASE_URL}/audit`, {
         method: "POST",
@@ -116,6 +120,7 @@ export default function AuditPage() {
     if (!contactEmail) return;
 
     setIsSubmitting(true);
+    setClaimError(null);
     try {
       const payloadData = auditData || {
         base_subscription: 29,
@@ -134,17 +139,28 @@ export default function AuditPage() {
         savings_3_yr: 0
       };
 
-      await fetch(`${API_BASE_URL}/claim`, {
+      const response = await fetch(`${API_BASE_URL}/claim`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: contactEmail,
           phone: contactPhone,
           domain: domain,
-          audit_data: payloadData
+          audit_data: payloadData,
+          savings: payloadData.savings_1_yr,
+          tier: payloadData.tycodes_payment_plan
         })
       });
 
+      if (!response.ok) {
+        const detail = await response.text().catch(() => "");
+        console.error("Claim submit failed", response.status, detail);
+        track("claim_submit_failure", { status: response.status });
+        setClaimError("We couldn't send your details. Email us or book a call using the links below.");
+        return;
+      }
+
+      track("claim_submit_success");
       setSubmissionSuccess(true);
 
       setTimeout(() => {
@@ -153,19 +169,28 @@ export default function AuditPage() {
 
     } catch (err) {
       console.error("Failed to submit lead", err);
-      setSubmissionSuccess(true);
-      setTimeout(() => {
-        window.open(BOOKING_URL, "_blank");
-      }, 2500);
+      track("claim_submit_failure", { reason: "network" });
+      setClaimError("We couldn't reach the server. Email us or book a call using the links below.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const claimMailto = `mailto:${AUDIT_INBOX}?subject=${encodeURIComponent("Audit claim (form failed)")}&body=${encodeURIComponent(
+    `My audit form didn't go through.
+
+Email: ${contactEmail}
+Phone: ${contactPhone || "None"}
+Website: ${domain}
+`
+  )}`;
+
   const handleManualAudit = async () => {
     setIsScanning(true);
     setAuditData(null);
     setScanProgress("Calculating custom pricing...");
+    setClaimError(null);
+    track("audit_start", { source: "manual", platform, domain });
 
     try {
       await new Promise(r => setTimeout(r, 600));
@@ -217,6 +242,28 @@ export default function AuditPage() {
       return (
         <form onSubmit={handleClaimSubmit} className="mt-8 bg-white border border-slate-200 rounded-2xl p-6 animate-in fade-in slide-in-from-bottom-4 duration-300 shadow-sm">
           <h4 className="text-sm font-bold text-slate-900 mb-4">Get Your Free Proposal</h4>
+          {claimError && (
+            <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-4">
+              <p className="text-sm font-medium text-rose-800">{claimError}</p>
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <a
+                  href={claimMailto}
+                  className="inline-flex items-center justify-center rounded-lg bg-rose-700 px-3 py-2 text-xs font-bold uppercase tracking-wide text-white hover:bg-rose-800"
+                >
+                  Email {AUDIT_INBOX}
+                </a>
+                <a
+                  href={BOOKING_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-analytics-id="audit-claim-fallback-book"
+                  className="inline-flex items-center justify-center rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold uppercase tracking-wide text-slate-800 hover:bg-slate-50"
+                >
+                  Book a call instead
+                </a>
+              </div>
+            </div>
+          )}
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">Email (Required)</label>

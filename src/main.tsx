@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import AppRoutes from "./AppRoutes";
 import { prerenderedPaths } from "./routes";
+import { initAnalytics } from "./lib/analytics";
 
 const root = document.getElementById("root")!;
 const app = (
@@ -27,3 +28,4 @@ if (prerenderedPaths.includes(path) && root.hasChildNodes()) {
   createRoot(root).render(app);
 }
 document.documentElement.classList.remove("spa");
+initAnalytics();

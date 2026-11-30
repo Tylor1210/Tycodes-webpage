@@ -8,4 +8,17 @@ compatibility_date = "2026-04-25"
 [vars]
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = "587"
-# Note: Set FIRECRAWL_API_KEY and OPENAI_API_KEY using 'wrangler secret put'
+CLAIM_FROM_EMAIL = "no-reply@tycodes.dev"
+CLAIM_FROM_NAME = "Tycodes Auditor"
+CLAIM_TO_EMAIL = "audit@tycodes.dev"
+# SMTP_* is unused: Workers cannot send over SMTP. Use an HTTP email API instead.
+# Set FIRECRAWL_API_KEY and OPENAI_API_KEY with: wrangler secret put
+# Set one email secret with: wrangler secret put RESEND_API_KEY
+# or: wrangler secret put MAILCHANNELS_API_KEY
+#
+# Optional backup so a failed send still leaves a recoverable record:
+#   wrangler kv namespace create CLAIMS
+# then uncomment and paste the id:
+# [[kv_namespaces]]
+# binding = "CLAIMS"
+# id = "your-kv-namespace-id"

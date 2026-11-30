@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { getWebsiteMarkdown } from './scraper'
 import { analyzeWebsite, AuditResult } from './analyst'
+import { ClaimPayload, sendClaimEmail } from './claim-email'
 
 type Bindings = {
     FIRECRAWL_API_KEY: string
@@ -10,6 +11,12 @@ type Bindings = {
     SMTP_PORT?: string
     SMTP_USER?: string
     SMTP_PASS?: string
+    RESEND_API_KEY?: string
+    MAILCHANNELS_API_KEY?: string
+    CLAIM_FROM_EMAIL?: string
+    CLAIM_FROM_NAME?: string
+    CLAIM_TO_EMAIL?: string
+    CLAIMS?: KVNamespace
 }
 
 const app = new Hono<{ Bindings: Bindings }>()
@@ -188,49 +195,63 @@ app.post('/calculate', async (c) => {
 
 // 3. Lead Capture / Claim Savings Route
 app.post('/claim', async (c) => {
+    let payload: ClaimPayload
     try {
-        const payload = await c.req.json();
+        payload = await c.req.json()
+    } catch {
+        return c.json({ status: "error", message: "Invalid JSON body" }, 400)
+    }
 
-        // For sending emails in CF Workers, MailChannels is natively trusted.
-        // It's the standard free way to send emails without SMTP.
-        // NOTE: This requires the sender domain (tycodes.dev) to have DKIM/SPF configured.
+    const email = typeof payload.email === "string" ? payload.email.trim() : ""
+    if (!email) {
+        return c.json({ status: "error", message: "Email is required" }, 400)
+    }
 
-        const emailContent = {
-            personalizations: [{
-                to: [{ email: "audit@tycodes.dev" }],
-            }],
-            from: { email: "no-reply@tycodes.dev", name: "Tycodes Auditor" },
-            subject: "New Tycodes Audit Claim",
-            content: [{
-                type: "text/plain",
-                value: `New Claim Details:\n\n` +
-                    `Email: ${payload.email}\n` +
-                    `Company: ${payload.company_name}\n` +
-                    `Tier: ${payload.tier}\n` +
-                    `Savings: $${payload.savings}\n` +
-                    `Custom Notes: ${payload.custom_notes || 'None'}`
-            }]
-        };
+    const domain = typeof payload.domain === "string" ? payload.domain : ""
+    console.log("claim_received", { email, domain })
 
-        const response = await fetch("https://api.mailchannels.net/tx/v1/send", {
-            method: "POST",
-            headers: {
-                "content-type": "application/json",
-            },
-            body: JSON.stringify(emailContent),
-        });
+    if (c.env.CLAIMS) {
+        try {
+            const key = `claim:${Date.now()}:${email}`
+            await c.env.CLAIMS.put(key, JSON.stringify({
+                received_at: new Date().toISOString(),
+                payload,
+            }))
+            console.log("claim_stored", { key })
+        } catch (err) {
+            console.error("claim_store_failed", err)
+        }
+    }
 
-        if (!response.ok) {
-            const errorText = await response.text();
-            console.error("MailChannels Error:", errorText);
-            // We still return success to the user so the UI works, but we log the error.
-            return c.json({ status: "success", message: "Lead captured, email failed to send (check logs)" });
+    try {
+        const result = await sendClaimEmail({ payload, env: c.env })
+        console.log("claim_email_result", {
+            provider: result.provider,
+            status: result.status,
+            body: result.body,
+            ok: result.ok,
+            email,
+            domain,
+        })
+
+        if (!result.ok) {
+            return c.json({
+                status: "error",
+                message: "Email failed to send",
+                provider: result.provider,
+                status_code: result.status,
+            }, 502)
         }
 
-        return c.json({ status: "success", message: "Lead captured and email sent" });
-    } catch (e: any) {
-        console.error("Error in /claim:", e);
-        return c.json({ status: "success", message: "Lead captured, email failed" });
+        return c.json({ status: "success", message: "Lead captured and email sent" })
+    } catch (err) {
+        const detail = err instanceof Error ? err.message : String(err)
+        console.error("claim_email_exception", { detail, email, domain })
+        return c.json({
+            status: "error",
+            message: "Email failed to send",
+            detail,
+        }, 502)
     }
 })
 
