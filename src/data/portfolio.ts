@@ -124,7 +124,7 @@ export const BACKGROUND: { role: string; place: string; dates: string }[] = [
   { role: "Founder and Systems Architect", place: "Tycodes LLC", dates: "2022 to present" },
   { role: "VIP Success Manager", place: "Linkme", dates: "2026 to present" },
   { role: "Sales Development Representative", place: "71lbs", dates: "2025 to 2026" },
-  { role: "Lead Systems Architect, contract", place: "Fairman & Associates", dates: "2024 to 2025" },
+  { role: "Software Engineer, contract", place: "Fairman & Associates", dates: "2024 to 2025" },
   {
     role: "Unit Supply Specialist",
     place: "Florida Army National Guard. Army Achievement Medal, 2018",
