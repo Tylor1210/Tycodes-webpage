@@ -74,9 +74,9 @@ export const PROJECTS: Project[] = [
   {
     id: "spec",
     name: "SpecCopilot",
-    problem: "An answer about a technical spec is only useful if you can see exactly where it came from.",
+    problem: "An answer about a technical spec is hard to trust if you can't see its source.",
     built:
-      "A workspace for asking questions about long documents. Each citation highlights the exact source text it came from.",
+      "A workspace for asking questions about long documents. Each answer comes with a citation that opens the source and highlights a passage from it, word for word.",
     decision:
       "Keyword and meaning based search are combined, then ranked again. If no passage is strong enough, it says so and does not answer.",
     stack: ["Python", "FastAPI", "Postgres and pgvector", "Next.js", "TypeScript"],

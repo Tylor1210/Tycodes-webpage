@@ -35,6 +35,11 @@ for (const r of routes) {
   html = setAttr(html, '<meta property="og:url"', "content", url);
   html = setAttr(html, '<meta name="twitter:title"', "content", r.title);
   html = setAttr(html, '<meta name="twitter:description"', "content", r.description);
+  if (r.image) {
+    html = setAttr(html, '<meta property="og:image"', "content", `${SITE}${r.image.path}`);
+    html = setAttr(html, '<meta property="og:image:alt"', "content", r.image.alt);
+    html = setAttr(html, '<meta name="twitter:image"', "content", `${SITE}${r.image.path}`);
+  }
 
   // The guard script hides the prerendered page when someone lands on a different path.
   const guard = 'if(location.pathname.replace(/\\/+$/,"")!=="/")';

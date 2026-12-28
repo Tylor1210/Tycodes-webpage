@@ -1,13 +1,13 @@
 /*
  * The 3D workstation in the home hero: studio wall, desk, a laptop with a hinged lid and a phone on a stand.
  * Loaded by dynamic import from Workstation.tsx only, so three.js stays out of the main bundle.
- * Depends on screens.ts for screen content and timing.
+ * Depends on screens.ts for screen content and timing, and laptopModel.ts for the laptop.
  * CONSTRAINT: one key light, from the upper left. Anything that fakes light (the wall falloff) must agree with it.
  * CONSTRAINT: no constant render loop. A frame is drawn only while something is changing and the canvas is visible.
  */
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { box, buildLaptop, solid, standard } from "./laptopModel";
 import { SEQUENCE_MS, drawLaptop, drawPhone, timeline } from "./screens";
 
 export interface Workstation {
@@ -75,24 +75,14 @@ export function createWorkstation(canvas: HTMLCanvasElement, { onLost }: { onLos
   key.shadow.radius = 6;
   scene.add(key);
 
-  const standard = (color: string, roughness: number, metalness = 0) =>
-    new THREE.MeshStandardMaterial({ color, roughness, metalness });
-  const aluminium = standard("#7d8894", 0.42, 0.75);
   const graphite = standard("#1e293b", 0.5, 0.35);
-  const keycap = standard("#273345", 0.7, 0.1);
   const deskTop = standard("#b9c5cd", 0.78);
   const deskFront = standard("#8796a1", 0.85);
   const deskEdge = standard("#334155", 0.6, 0.2);
   const teal = standard("#0f766e", 0.45, 0.2);
 
-  const mesh = (geometry: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], parent: THREE.Object3D = scene) => {
-    const m = new THREE.Mesh(geometry, material);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    parent.add(m);
-    return m;
-  };
-  const box = (w: number, h: number, d: number, radius: number) => new RoundedBoxGeometry(w, h, d, 4, radius);
+  const mesh = (geometry: THREE.BufferGeometry, material: THREE.Material, parent: THREE.Object3D = scene) =>
+    solid(geometry, material, parent);
 
   // Far: the studio wall.
   const wall = mesh(new THREE.PlaneGeometry(26, 15), new THREE.MeshStandardMaterial({ map: wallTexture(), roughness: 1 }));
@@ -105,44 +95,11 @@ export function createWorkstation(canvas: HTMLCanvasElement, { onLost }: { onLos
   mesh(box(15, 2.4, 0.1, 0.03), deskFront).position.set(0, -1.33, 2.08);
 
   // Mid: the laptop.
-  const laptop = new THREE.Group();
+  const laptopScreen = canvasTexture(1600, 1000);
+  const { group: laptop, hinge, keys } = buildLaptop(laptopScreen.texture);
   laptop.position.set(-0.35, 0, -0.1);
   laptop.rotation.y = 0.12;
   scene.add(laptop);
-  mesh(box(4.2, 0.15, 2.8, 0.06), aluminium, laptop).position.y = 0.085;
-  const deck = mesh(box(3.75, 0.02, 1.5, 0.008), graphite, laptop);
-  deck.position.set(0, 0.165, -0.38);
-
-  const COLS = 14;
-  const ROWS = 5;
-  const keys = new THREE.InstancedMesh(box(0.22, 0.035, 0.22, 0.012), keycap, COLS * ROWS);
-  const slot = new THREE.Object3D();
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      slot.position.set((c - (COLS - 1) / 2) * 0.26, 0.19, -0.92 + r * 0.27);
-      slot.updateMatrix();
-      keys.setMatrixAt(r * COLS + c, slot.matrix);
-    }
-  }
-  keys.castShadow = true;
-  keys.receiveShadow = true;
-  laptop.add(keys);
-  mesh(box(1.4, 0.012, 0.8, 0.005), standard("#8e99a5", 0.35, 0.7), laptop).position.set(0, 0.165, 0.88);
-
-  const hinge = new THREE.Group();
-  hinge.position.set(0, 0.19, -1.36);
-  laptop.add(hinge);
-  mesh(box(4.2, 2.74, 0.08, 0.035), aluminium, hinge).position.set(0, 1.37, 0);
-  const bezel = mesh(new THREE.PlaneGeometry(4.1, 2.64), standard("#0b1220", 0.3, 0.2), hinge);
-  bezel.position.set(0, 1.37, 0.042);
-  const laptopScreen = canvasTexture(1600, 1000);
-  // WHY: basic material and no tone mapping, because a screen gives off its own light and must stay readable.
-  const laptopGlass = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.96, 2.475),
-    new THREE.MeshBasicMaterial({ map: laptopScreen.texture, toneMapped: false }),
-  );
-  laptopGlass.position.set(0, 1.38, 0.045);
-  hinge.add(laptopGlass);
 
   // Close: the phone on its stand, in front of the laptop.
   const phone = new THREE.Group();

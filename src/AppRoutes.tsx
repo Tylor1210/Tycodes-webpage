@@ -5,6 +5,8 @@ import AiVisibility from "./pages/AiVisibility";
 import TechPartner from "./pages/TechPartner";
 import Scroll3D from "./pages/Scroll3D";
 import AiAutomation from "./pages/AiAutomation";
+import Portfolio from "./pages/Portfolio";
+import { PORTFOLIO_PATH } from "./data/portfolio";
 import { AUTOMATION_PATH, MAP_PATH } from "./lib/constants";
 
 // The audit tool is client-only and only needed on /audit, so it loads as its own chunk.
@@ -20,6 +22,7 @@ export default function AppRoutes() {
       <Route path="/tech-partner" element={<TechPartner />} />
       <Route path={AUTOMATION_PATH} element={<AiAutomation />} />
       <Route path="/3d-scroll-shop" element={<Scroll3D />} />
+      <Route path={PORTFOLIO_PATH} element={<Portfolio />} />
       <Route
         path="/audit"
         element={

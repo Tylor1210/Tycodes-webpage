@@ -36,7 +36,7 @@ Secrets (`FIRECRAWL_API_KEY`, `OPENAI_API_KEY`, SMTP vars) are set via `wrangler
 ## Architecture
 
 ### Frontend: prerendered React site
-- Five prerendered pages (`/`, `/ai-visibility`, `/tech-partner`, `/ai-automation`, `/3d-scroll-shop`) plus the client-only `/audit` and `/workflow-map`. Route metadata (title, description) lives in [src/routes.ts](src/routes.ts); JSON-LD in [src/seo.ts](src/seo.ts). Add a page in both, in [src/AppRoutes.tsx](src/AppRoutes.tsx), and in `public/sitemap.xml`.
+- Six prerendered pages (`/`, `/ai-visibility`, `/tech-partner`, `/ai-automation`, `/3d-scroll-shop`, `/portfolio`) plus the client-only `/audit` and `/workflow-map`. Route metadata (title, description) lives in [src/routes.ts](src/routes.ts); JSON-LD in [src/seo.ts](src/seo.ts). Add a page in both, in [src/AppRoutes.tsx](src/AppRoutes.tsx), and in `public/sitemap.xml`.
 - `npm run build` runs the client build, an SSR build of [src/entry-server.tsx](src/entry-server.tsx), then [scripts/prerender.mjs](scripts/prerender.mjs), which writes one HTML file per page into `dist/` (Workers serves `foo.html` at `/foo`). [src/main.tsx](src/main.tsx) hydrates only prerendered paths; other paths render client-side (the `html.spa` guard in `index.html` hides the home HTML there).
 - Site components live in `src/components/site/` (shared shell, `ServicePage` layout, `blocks.tsx`, `motion.tsx`). `src/components/ui/` holds shadcn primitives only. Animation uses `motion` (`LazyMotion`); reduced motion is handled in `src/index.css` and the `.motion-only` / `.reduced-only` dual renders.
 - The 3D scene ([src/components/site/ProductScene.tsx](src/components/site/ProductScene.tsx), three.js) loads by dynamic import and starts on first user interaction. Keep it that way for Lighthouse.
@@ -47,6 +47,11 @@ Secrets (`FIRECRAWL_API_KEY`, `OPENAI_API_KEY`, SMTP vars) are set via `wrangler
 
 ### AI Automation page (`/ai-automation`)
 - Long page behind the home section `AutomationSection.tsx` (placed under "What we do") and the header tab. Page: `src/pages/AiAutomation.tsx`; five interactive example visuals in `src/components/site/automation/` (scripted, no network, each labelled as an example). Shared copy in `src/data/automationPage.ts`: the FAQ there is both the visible FAQ and the FAQPage JSON-LD in `src/seo.ts`, so edit it in one place. `BLUEPRINT_PRICE` and `BUILD_PRICE_FROM` are `TODO(owner)` nulls.
+
+### Portfolio (`/portfolio`)
+- Tylor's page for job applications, linked only from the footer. Its own dark header and footer, because the site header sells to local businesses. All copy and facts are in `src/data/portfolio.ts`; allowed facts and the "never claim" list are in `docs/superpowers/specs/2026-12-28-portfolio-page-design.md`. `RESUME_URL` is a `TODO(owner)` null that hides the résumé buttons.
+- The 3D desk (`src/components/site/portfolio/deskScene.ts`) is a dynamic import and shares `hero/laptopModel.ts` with the home hero: a change to the laptop means recapturing the stills in both `public/hero/` and `public/portfolio/desk-*.webp`. The page must stay complete without it (`[data-live]` in `src/index.css`).
+- Screenshots in `public/portfolio/` are the real apps running fictional data. Never replace them with real job targets, clients or prospects.
 
 ### Customer map (`/workflow-map`)
 - Static, no runtime AI or network. Lazy route, client-only, so it adds nothing to the home bundle; the home section (`WorkflowMapSection.tsx`) and the header tab only link to it. UI name is `MAP_NAME` in `src/lib/constants.ts` ("workflow" and "agent" never appear in the UI).

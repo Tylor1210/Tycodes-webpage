@@ -1,6 +1,6 @@
 /*
  * A small version of the rule checks in Job Fit Agent's verify step: numbers and tool names in a claim
- * must appear in the evidence. Used by ClaimCheck.tsx on the portfolio page.
+ * must appear in the evidence. Used by ClaimDemo.tsx on the portfolio page.
  * CONSTRAINT: EVIDENCE must stay true, it describes the real project.
  */
 export const EVIDENCE =
@@ -15,7 +15,7 @@ export const CLAIMS = [
 const TOOLS = ["FastAPI", "React", "Postgres", "Docker", "GitHub Actions", "Kubernetes", "Terraform", "AWS"];
 
 // "180+" and "180" are the same number here. "180%" is not.
-const numbersIn = (text: string) => text.match(/\d+(?:\.\d+)?%?/g) ?? [];
+const numbersIn = (text: string): string[] => text.match(/\d+(?:\.\d+)?%?/g) ?? [];
 const toolsIn = (text: string) => TOOLS.filter((t) => new RegExp(`\\b${t}\\b`, "i").test(text));
 
 export function checkClaim(claim: string, evidence: string): { ok: boolean; reasons: string[] } {
