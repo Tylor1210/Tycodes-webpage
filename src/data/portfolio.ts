@@ -6,9 +6,9 @@
 export const PORTFOLIO_PATH = "/portfolio";
 export const GITHUB_URL = "https://github.com/Tylor1210";
 
-// TODO(owner): put a résumé without a phone number or street address in public/ and set its path here.
-// The résumé buttons stay hidden while this is null.
-export const RESUME_URL: string | null = null;
+// CONSTRAINT: this PDF is public, so it must not contain a phone number or street address.
+// Setting this to null hides the résumé buttons.
+export const RESUME_URL: string | null = "/tylor-clont-resume.pdf";
 
 export type ProjectId = "jobfit" | "demo" | "radar" | "spec";
 
