@@ -1,7 +1,7 @@
 /*
  * All copy and facts on /portfolio. Used by src/pages/Portfolio.tsx and the portfolio components.
- * CONSTRAINT: every claim must be one Tylor can defend. The allowed facts and the "never claim" list are in
- * docs/superpowers/specs/2026-12-28-portfolio-page-design.md.
+ * CONSTRAINT: every claim must be one Tylor can defend. The planning notes are kept
+ * out of this public repo, on the local feature/portfolio-page branch.
  */
 export const PORTFOLIO_PATH = "/portfolio";
 export const GITHUB_URL = "https://github.com/Tylor1210";
