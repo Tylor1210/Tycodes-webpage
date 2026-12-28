@@ -109,7 +109,8 @@ export function Reveal({ children, className }: { children: ReactNode; className
  */
 export function CountUp({ value, prefix = "", className }: { value: number; prefix?: string; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
+  // No negative margin, so a price that is anywhere on screen starts counting and is never left blank.
+  const inView = useInView(ref, { once: true });
   const reduced = useReducedMotion();
   const format = (n: number) => prefix + Math.round(n).toLocaleString("en-US");
 
