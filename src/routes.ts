@@ -5,6 +5,8 @@ export interface RouteMeta {
   path: string;
   title: string;
   description: string;
+  /** Social preview image, 1200x630. Pages without one use /og-image.png. */
+  image?: { path: string; alt: string };
 }
 
 export const routes: RouteMeta[] = [
@@ -37,6 +39,13 @@ export const routes: RouteMeta[] = [
     title: "3D Scroll Shop for Product Brands | Tycodes",
     description:
       "A product page that moves as people scroll and drops them straight into checkout. A one-time project for product brands. Try the demo maker at tycodes.app.",
+  },
+  {
+    path: "/portfolio",
+    title: "Tylor C, AI and Software Engineer | Portfolio",
+    description:
+      "Agents and full-stack products where every claim can be traced, tested and approved by a person. Work by Tylor C, South Florida.",
+    image: { path: "/og-portfolio.png", alt: "I build AI that shows its work. Portfolio of Tylor C." },
   },
 ];
 

@@ -12,7 +12,7 @@ import { faqs } from "@/faqs";
 /** Home page. Prerendered to static HTML at build time (see scripts/prerender.mjs), then hydrated. */
 export default function Home() {
   return (
-    <PageShell>
+    <PageShell glow={false}>
       <Hero />
       <Services />
       <AutomationSection />

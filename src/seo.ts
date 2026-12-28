@@ -1,5 +1,6 @@
 import { faqs } from "./faqs";
 import { routes, SITE } from "./routes";
+import { GITHUB_URL, PORTFOLIO_PATH } from "./data/portfolio";
 
 /*
  * Structured data for each prerendered page.
@@ -104,6 +105,27 @@ function faqPage(path: string) {
 
 export function jsonLdFor(path: string): object {
   if (path === "/") return { "@context": "https://schema.org", "@graph": [business, website, ...faqPage("/")] };
+
+  if (path === PORTFOLIO_PATH) {
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        website,
+        {
+          "@type": "ProfilePage",
+          url: `${SITE}${PORTFOLIO_PATH}`,
+          isPartOf: { "@id": `${SITE}/#website` },
+          mainEntity: {
+            "@type": "Person",
+            name: "Tylor C",
+            jobTitle: "AI and Software Engineer",
+            url: `${SITE}${PORTFOLIO_PATH}`,
+            sameAs: [GITHUB_URL],
+          },
+        },
+      ],
+    };
+  }
 
   const s = services.find((x) => x.path === path);
   const meta = routes.find((r) => r.path === path);

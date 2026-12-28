@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { PORTFOLIO_PATH } from "@/data/portfolio";
 import { CONTACT_EMAIL } from "@/lib/constants";
 
 const services = [
@@ -33,6 +34,9 @@ export default function Footer() {
           <a href={`mailto:${CONTACT_EMAIL}`} className="mt-2 inline-block font-medium text-brand-800 hover:underline">
             {CONTACT_EMAIL}
           </a>
+          <Link to={PORTFOLIO_PATH} className="mt-1.5 block hover:text-slate-900 hover:underline">
+            Tylor&apos;s portfolio
+          </Link>
         </div>
       </div>
       <div className="border-t border-slate-100 px-5 py-4 text-center text-xs text-slate-500">

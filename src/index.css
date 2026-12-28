@@ -126,3 +126,14 @@ html.spa #root {
   .wm-overlay,
   .wm-sheet { animation: none; }
 }
+
+/* /portfolio: the 3D stage pins itself, and the chapter screenshots step aside, only while the scene is running. */
+[data-live] .portfolio-stage {
+  position: sticky;
+}
+[data-live] .portfolio-stage canvas {
+  opacity: 1;
+}
+[data-live] .chapter-still {
+  display: none;
+}
