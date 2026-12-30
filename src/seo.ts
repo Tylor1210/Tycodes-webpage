@@ -1,12 +1,12 @@
+import { faqs } from "./faqs";
 import { routes, SITE } from "./routes";
-import { FAQS } from "./data/automationPage";
 import { GITHUB_URL, PORTFOLIO_PATH } from "./data/portfolio";
 
 /*
  * Structured data for each prerendered page.
  * CONSTRAINT: markup must describe what is visible on the page. Prices and service areas here
- * must match the page copy. FAQ markup exists only for /ai-automation, built from the same FAQS list that
- * page renders, so the structured answers are always the visible answers.
+ * must match the page copy. FAQPage markup comes from src/faqs.ts, the same list the visible
+ * FAQ section on each page renders.
  */
 const BUSINESS_ID = `${SITE}/#business`;
 
@@ -87,8 +87,24 @@ const website = {
   publisher: { "@id": BUSINESS_ID },
 };
 
+function faqPage(path: string) {
+  const list = faqs[path];
+  if (!list?.length) return [];
+  return [
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE}${path === "/" ? "/" : path}#faq`,
+      mainEntity: list.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+  ];
+}
+
 export function jsonLdFor(path: string): object {
-  if (path === "/") return { "@context": "https://schema.org", "@graph": [business, website] };
+  if (path === "/") return { "@context": "https://schema.org", "@graph": [business, website, ...faqPage("/")] };
 
   if (path === PORTFOLIO_PATH) {
     return {
@@ -133,18 +149,7 @@ export function jsonLdFor(path: string): object {
           { "@type": "ListItem", position: 2, name: s.name, item: `${SITE}${s.path}` },
         ],
       },
-      ...(path === "/ai-automation"
-        ? [
-            {
-              "@type": "FAQPage",
-              mainEntity: FAQS.map((f) => ({
-                "@type": "Question",
-                name: f.q,
-                acceptedAnswer: { "@type": "Answer", text: f.a },
-              })),
-            },
-          ]
-        : []),
+      ...faqPage(path),
     ],
   };
 }

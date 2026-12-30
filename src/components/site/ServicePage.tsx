@@ -2,7 +2,9 @@ import BookButton from "./BookButton";
 import FinalCta from "./FinalCta";
 import PageShell from "./PageShell";
 import Timeline, { type TimelineStep } from "./Timeline";
+import { faqs } from "@/faqs";
 import {
+  FaqSection,
   PageHero,
   PriceCard,
   ProblemFixList,
@@ -91,6 +93,8 @@ export default function ServicePage({ c }: { c: ServicePageContent }) {
           analyticsId={`${c.id}-price-book`}
         />
       </section>
+
+      <FaqSection items={faqs[`/${c.id}`] ?? []} />
 
       <FinalCta />
     </PageShell>
